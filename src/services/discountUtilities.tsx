@@ -172,7 +172,7 @@ export function getNthSmallestPrices(
   productType: string,
   applyToNth: number = 1
 ) {
-  if (cart.length === 0) return [];
+  if (cart.length === 0 || applyToNth <= 0) return [];
 
   const sortedProducts = cart
     .map((product) => ({
@@ -182,25 +182,20 @@ export function getNthSmallestPrices(
     }))
     .sort((a, b) => a.price - b.price); // Sort by price (ascending)
 
+  // For every complete group of `applyToNth` pairs, the cheapest pair in
+  // that group gets the discount (e.g. applyToNth = 2 discounts 1 of every 2 pairs).
+  // Incomplete trailing groups don't qualify.
   const smallestProducts: selectedProductType[] = [];
-  let applyToNthNumber = applyToNth;
-  if (applyToNth >= 2 && cart.length < 3) {
-    applyToNthNumber = 1;
-  }
+  const groupCount = Math.floor(sortedProducts.length / applyToNth);
 
-  //Ensure we don't try to access an index that doesn't exist
-  applyToNthNumber = Math.min(applyToNthNumber, sortedProducts.length);
+  for (let group = 0; group < groupCount; group++) {
+    const sortedProductInfo = sortedProducts[group * applyToNth];
 
-  for (let i = 0; i < applyToNthNumber; i++) {
-    const sortedProductInfo = sortedProducts[i];
-
-    // Add a check for undefined before pushing
     if (sortedProductInfo) {
       const smallestProduct = cart.find(
         (product) => product.id === sortedProductInfo.productID
       );
 
-      // Check if a product was actually found before pushing
       if (smallestProduct) {
         smallestProducts.push(smallestProduct);
       }
